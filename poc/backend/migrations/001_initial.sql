@@ -1,0 +1,13 @@
+CREATE TABLE IF NOT EXISTS mutation_lock (id integer PRIMARY KEY);
+ALTER TABLE mutation_lock ADD COLUMN IF NOT EXISTS revision bigint NOT NULL DEFAULT 0;
+INSERT INTO mutation_lock(id) VALUES (1) ON CONFLICT DO NOTHING;
+CREATE TABLE IF NOT EXISTS enrollments (token_hash text PRIMARY KEY, role text NOT NULL CHECK (role IN ('recipient','helper')), name text NOT NULL, expires_at timestamptz NOT NULL);
+CREATE TABLE IF NOT EXISTS devices (id uuid PRIMARY KEY, name text NOT NULL, role text NOT NULL CHECK (role IN ('recipient','helper')), token_hash text UNIQUE NOT NULL, revoked_at timestamptz, push_token text, created_at timestamptz NOT NULL DEFAULT now());
+CREATE TABLE IF NOT EXISTS families (id uuid PRIMARY KEY, creator_id uuid NOT NULL REFERENCES devices(id), owner_id uuid UNIQUE REFERENCES devices(id), created_at timestamptz NOT NULL DEFAULT now());
+CREATE TABLE IF NOT EXISTS memberships (family_id uuid NOT NULL REFERENCES families(id), helper_id uuid NOT NULL REFERENCES devices(id), confirmed boolean NOT NULL DEFAULT false, revoked_at timestamptz, PRIMARY KEY (family_id,helper_id));
+CREATE TABLE IF NOT EXISTS invites (token_hash text PRIMARY KEY, family_id uuid NOT NULL REFERENCES families(id), kind text NOT NULL CHECK(kind IN ('recipient','helper')), expires_at timestamptz NOT NULL, used_at timestamptz);
+CREATE TABLE IF NOT EXISTS requests (id uuid PRIMARY KEY, family_id uuid NOT NULL REFERENCES families(id), recipient_id uuid NOT NULL REFERENCES devices(id), state text NOT NULL CHECK(state IN ('pending','accepted','cancelled','expired')), idempotency_key uuid NOT NULL, accepted_by uuid REFERENCES devices(id), expires_at timestamptz NOT NULL, created_at timestamptz NOT NULL DEFAULT now(), UNIQUE(recipient_id,idempotency_key));
+CREATE UNIQUE INDEX IF NOT EXISTS one_pending_request ON requests(recipient_id) WHERE state='pending';
+CREATE TABLE IF NOT EXISTS sessions (id uuid PRIMARY KEY, request_id uuid UNIQUE NOT NULL REFERENCES requests(id), family_id uuid NOT NULL REFERENCES families(id), recipient_id uuid NOT NULL REFERENCES devices(id), helper_id uuid NOT NULL REFERENCES devices(id), state text NOT NULL CHECK(state IN ('awaitingRecipient','connecting','active','ended','failed')), created_at timestamptz NOT NULL DEFAULT now(), expires_at timestamptz NOT NULL, ended_at timestamptz);
+CREATE UNIQUE INDEX IF NOT EXISTS one_active_session ON sessions(recipient_id) WHERE ended_at IS NULL;
+CREATE TABLE IF NOT EXISTS events (revision bigserial PRIMARY KEY, family_id uuid NOT NULL REFERENCES families(id), type text NOT NULL, entity_id uuid, created_at timestamptz NOT NULL DEFAULT now());

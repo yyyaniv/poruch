@@ -1,0 +1,15 @@
+import { readFileSync } from 'node:fs';
+import { X509Certificate } from 'node:crypto';
+import { Postgres, migrate } from './db.ts';
+import { Store } from './store.ts';
+import { createApp } from './app.ts';
+import { APNs } from './apns.ts';
+const env=process.env;
+if(!env.DATABASE_URL||!env.PORUCH_PUBLIC_URL||!env.PORUCH_TLS_CERT||!env.PORUCH_TLS_KEY)throw new Error('Set DATABASE_URL, PORUCH_PUBLIC_URL (https), PORUCH_TLS_CERT, PORUCH_TLS_KEY');
+const base=new URL(env.PORUCH_PUBLIC_URL);if(base.protocol!=='https:'||base.username||base.password||base.search||base.hash)throw new Error('Public URL must be HTTPS without credentials');
+const db=new Postgres(env.DATABASE_URL);await migrate(db);const store=new Store(db);await store.endAfterRestart();
+const cert=readFileSync(env.PORUCH_TLS_CERT);
+const push=env.APNS_KEY_PATH&&env.APNS_KEY_ID&&env.APNS_TEAM_ID?new APNs(readFileSync(env.APNS_KEY_PATH,'utf8'),env.APNS_KEY_ID,env.APNS_TEAM_ID,'ua.poruch.poc.helper',env.APNS_PRODUCTION==='1'):undefined;
+const app=createApp(store,{publicURL:base.href,tls:{cert,key:readFileSync(env.PORUCH_TLS_KEY)},trustedCertificate:env.PORUCH_PIN_CERT==='1'?new X509Certificate(cert).raw.toString('base64'):undefined,turnURL:env.PORUCH_TURN_URL,turnSecret:env.PORUCH_TURN_SECRET,relayOnly:env.PORUCH_RELAY_ONLY==='1',push});
+app.server.listen(Number(env.PORT??8788),env.PORUCH_BIND_HOST??'127.0.0.1',()=>console.log('Poruch HTTPS backend ready. Media and credentials are not logged.'));
+for(const signal of ['SIGINT','SIGTERM'])process.on(signal,()=>{void app.close().then(()=>db.close());});

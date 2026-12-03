@@ -1,0 +1,11 @@
+**/node_modules
+**/.local
+**/.env
+**/.env.*
+**/DerivedData
+**/.build
+**/*.xcuserstate
+**/xcuserdata
+**/Local.xcconfig
+**/*.key
+**/*.p8

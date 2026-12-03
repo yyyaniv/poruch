@@ -1,0 +1,28 @@
+.DS_Store
+node_modules/
+.build/
+DerivedData/
+.local/
+*.xcuserstate
+xcuserdata/
+.env*
+!.env.example
+.venv/
+poc/apple/Config/Local.xcconfig
+poc/apple/Poruch 2.xcodeproj/
+poc/apple/Config/iOS-Info 2.plist
+poc/video/
+poc/audio/
+
+# Лише локально: навчальні матеріали, звіти, презентації, дослідження, журнали перевірок
+/docs/
+/research/
+/output/
+/assets/
+/sources/
+/CONCEPT.md
+/IMPLEMENTATION_PLAN.md
+/AGENTS.md
+/CLAUDE.md
+/poc/evidence/
+/poc/docs/mockups/

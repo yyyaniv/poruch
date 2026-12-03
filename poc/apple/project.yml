@@ -1,0 +1,85 @@
+name: Poruch
+options:
+  bundleIdPrefix: ua.poruch.poc
+  deploymentTarget:
+    iOS: '27.0'
+    macOS: '26.0'
+packages:
+  PoruchCore:
+    path: ../packages/PoruchCore
+  WebRTC:
+    url: https://github.com/stasel/WebRTC.git
+    exactVersion: 154.0.0
+settings:
+  base:
+    SWIFT_VERSION: '5.0'
+    SWIFT_STRICT_CONCURRENCY: targeted
+    CODE_SIGN_STYLE: Automatic
+    CURRENT_PROJECT_VERSION: 1
+    MARKETING_VERSION: '1.0.0'
+    ENABLE_USER_SCRIPT_SANDBOXING: YES
+    GENERATE_INFOPLIST_FILE: NO
+    ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+    ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+targets:
+  PoruchRecipient:
+    type: application
+    platform: iOS
+    sources:
+      - Sources/Shared
+      - Sources/iOS
+      - Resources/Assets.xcassets
+      - path: Resources/Fonts
+        type: folder
+        buildPhase: resources
+    dependencies:
+      - package: PoruchCore
+      - package: WebRTC
+    info:
+      path: Config/iOS-Info.plist
+      properties:
+        CFBundleDisplayName: Поруч
+        CFBundleURLTypes: [{CFBundleURLName: ua.poruch.invite, CFBundleURLSchemes: [poruch]}]
+        UILaunchScreen: {UIColorName: Cream}
+        UIAppFonts: [Fonts/Manrope-regular.ttf, Fonts/Manrope-bold.ttf]
+        UIUserInterfaceStyle: Light
+        NSMicrophoneUsageDescription: Мікрофон потрібен, щоб близька людина чула вас під час розмови.
+        NSCameraUsageDescription: Камера вмикається, лише якщо ви самі вирішите щось показати близькій людині.
+        NSLocalNetworkUsageDescription: «Поруч» з’єднує ваш iPhone з комп’ютером близької людини для розмови й показу екрана.
+        UIBackgroundModes: [audio, screen-capture]
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: ua.poruch.poc.recipient
+        TARGETED_DEVICE_FAMILY: 1
+    configFiles:
+      Debug: Config/Local.xcconfig
+      Release: Config/Local.xcconfig
+  PoruchHelper:
+    type: application
+    platform: macOS
+    sources:
+      - Sources/Shared
+      - Sources/macOS
+      - Resources/Assets.xcassets
+      - path: Resources/Fonts
+        type: folder
+        buildPhase: resources
+    dependencies:
+      - package: PoruchCore
+      - package: WebRTC
+    info:
+      path: Config/macOS-Info.plist
+      properties:
+        CFBundleDisplayName: Поруч — помічник
+        ATSApplicationFontsPath: Fonts
+        CFBundleURLTypes: [{CFBundleURLName: ua.poruch.invite, CFBundleURLSchemes: [poruch]}]
+        NSRequiresAquaSystemAppearance: YES
+        NSMicrophoneUsageDescription: Мікрофон потрібен, щоб близька людина чула вас під час розмови.
+        NSLocalNetworkUsageDescription: «Поруч» з’єднує цей Mac з iPhone близької людини для розмови й показу екрана.
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: ua.poruch.poc.helper
+    configFiles:
+      Debug: Config/Local.xcconfig
+      Release: Config/Local.xcconfig

@@ -1,0 +1,12 @@
+.build/
+DerivedData/
+.swiftpm/
+node_modules/
+.local/
+Config/Local.xcconfig
+*.xcuserstate
+xcuserdata/
+
+.env*
+!.env.example
+.DS_Store
